@@ -1,16 +1,31 @@
-# Local PySpark ETL Pipeline: YouTube Trending Analytics
+# YouTube Trending Data ETL Pipeline
 
 ## Overview
-A local Data Engineering pipeline built with PySpark to extract, transform, and load (ETL) large-scale daily YouTube trending statistics. This project demonstrates distributed data processing concepts on a local machine, transforming raw, messy CSV data into clean, aggregated Parquet files optimized for downstream analytics.
+A robust Data Engineering pipeline that ingests, cleans, and transforms raw YouTube trending data from multiple regions (US & GB). Built with **Apache Spark (PySpark)**, this project demonstrates how to handle messy web-scraped CSV data, perform distributed SQL aggregations, and optimize data storage for analytics.
 
 ## Tech Stack
-* **Language:** Python 3
-* **Data Processing:** PySpark, Spark SQL
-* **Environment:** Jupyter Notebook, Linux Virtual Environment
-* **Storage Format:** Parquet
+* **Data Processing:** Apache Spark (PySpark)
+* **Querying:** Spark SQL
+* **Data Formats:** Multiline CSV (Ingestion), Parquet (Export)
 
-## Pipeline Architecture
-1. **Extract:** Ingested regional CSV datasets (US, GB) handling edge cases like multiline text and escaped quotes that break standard CSV parsers.
-2. **Transform:** Sanitized text columns using regex, enforced strict schema types, and pruned corrupted columns.
-3. **Aggregate:** Utilized Spark SQL to group data by region and channel, calculating top-performing entities.
-4. **Load:** Exported the final cleaned datasets and aggregated metrics to compressed **Parquet** format for efficient storage and fast querying.
+## Architecture & Data Flow
+
+1. **Data Ingestion:** 
+   * Reads massive, multi-line CSV files containing YouTube trending statistics.
+   * Dynamically appends geographic `region` tags to separate datasets before unioning them into a single, unified DataFrame.
+2. **Data Cleaning & Transformation:** 
+   * Handles corrupted records by dropping rows missing critical dimensional keys.
+   * Utilizes PySpark String functions (`regexp_replace`, `trim`, `lower`) to sanitize video titles and tags.
+   * Casts string-based numerical columns (views, likes) into proper `Long` formats.
+   * Performs column pruning to drop unneeded, heavy text columns (like video descriptions) to optimize processing memory.
+3. **Aggregation (Spark SQL):** 
+   * Registers the cleansed DataFrame as a temporary SQL view.
+   * Executes a SQL query to identify the top 10 channels globally based on total views, total likes, and distinct trending videos.
+4. **Data Export:** 
+   * Exports both the granular cleansed dataset and the aggregated metrics tables into **Parquet** format, reducing file size and drastically improving read-speeds for downstream BI tools.
+
+## How to Run Locally
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/tarun-kandpal-05/youtube-trending-etl.git
